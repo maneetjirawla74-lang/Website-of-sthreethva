@@ -88,6 +88,7 @@ const COLORS = [
 ];
 const hexOf = (id) => COLORS.find(c => c.id === id)?.hex || '#9B4A5A';
 const nameOf = (id) => COLORS.find(c => c.id === id)?.name || '';
+const POPULAR_COLORS = ['crimson','maroon','rani','magenta','peach','marigold','gold','emerald','bottle','royal-blue','navy','black'];
 
 // ============================================================================
 // PRODUCTS — each with its own layers/styles/fabrics
@@ -497,6 +498,7 @@ export default function StreethvaApp() {
   const [photoOpen, setPhotoOpen] = useState(false);
   const [launchOpen, setLaunchOpen] = useState(false);
   const [activeLayer, setActiveLayer] = useState('top');
+  const [showAllColors, setShowAllColors] = useState(false);
 
   const [photos, setPhotos] = useState(() => { try { return JSON.parse(localStorage.getItem('sv_photos')) || []; } catch { return []; } });
   const [launch, setLaunch] = useState(() => { try { return JSON.parse(localStorage.getItem('sv_launch')) || {}; } catch { return {}; } });
@@ -620,15 +622,35 @@ export default function StreethvaApp() {
           {/* VISUAL */}
           <div className="order-1 lg:order-2 lg:sticky lg:top-24">
             <div className="relative bg-gradient-to-b from-[#F4EFE8] to-[#EDE6DC] aspect-[3/4] overflow-hidden rounded-3xl shadow-xl border border-[#D4C2AE]">
-              <div className="absolute top-4 left-4 z-10"><div className="text-[10px] tracking-[0.3em] uppercase text-[#9B4A5A]">Live Preview</div><div className="text-xs text-[#2B2420] font-medium mt-0.5">{OCCASIONS.find(o => o.id === config.occasion)?.name} {product.name}</div></div>
+              <div className="absolute top-4 left-4 z-10"><div className="text-[10px] tracking-[0.3em] uppercase text-[#9B4A5A]">Your Outfit</div><div className="fd text-xl italic text-[#2B2420] mt-0.5">{OCCASIONS.find(o => o.id === config.occasion)?.name} {product.name}</div></div>
               <div className="absolute inset-0 flex items-center justify-center p-4"><OutfitArt cfg={config} uid="main" detailed /></div>
-              <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur rounded-xl p-3 flex items-center justify-around text-[10px]">
-                {[{ l: product.layers.top.label, c: hexOf(config.topColor) }, { l: product.layers.bottom.label, c: hexOf(config.bottomColor) }, { l: product.layers.third.label, c: hexOf(config.thirdColor) }].map(it => (
-                  <div key={it.l} className="text-center"><div className="w-7 h-7 rounded-full mx-auto mb-1 border-2 border-white shadow" style={{ backgroundColor: it.c }} /><div className="text-[#6E6058] tracking-wide uppercase">{it.l}</div></div>
-                ))}
+            </div>
+            {/* Easy-to-understand summary: big colour circles + simple names */}
+            <div className="mt-4 bg-white rounded-2xl p-4 border border-[#D4C2AE] shadow-sm">
+              <div className="text-center fd text-2xl text-[#2B2420]">Your {OCCASIONS.find(o => o.id === config.occasion)?.name} {product.name}</div>
+              <div className="text-center text-xs text-[#9C8E82] mb-3">This is what you have chosen 👇</div>
+              {[
+                { emoji: product.layers.top.emoji, label: product.layers.top.label, color: config.topColor, style: product.layers.top.styles.find(s => s.id === config.topStyle)?.name },
+                { emoji: product.layers.bottom.emoji, label: product.layers.bottom.label, color: config.bottomColor, style: product.layers.bottom.styles.find(s => s.id === config.bottomStyle)?.name },
+                { emoji: product.layers.third.emoji, label: product.layers.third.label, color: config.thirdColor, style: product.layers.third.styles.find(s => s.id === config.thirdStyle)?.name },
+              ].map(row => (
+                <div key={row.label} className="flex items-center gap-3 py-2.5 border-b border-[#F0E7DD] last:border-0">
+                  <div className="w-12 h-12 rounded-full border-2 border-white shadow-md flex-shrink-0" style={{ backgroundColor: hexOf(row.color) }} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[#2B2420] font-semibold text-base">{row.emoji} {row.label}</div>
+                    <div className="text-sm text-[#6E6058]"><span className="text-[#9B4A5A] font-medium">{nameOf(row.color)}</span> · {row.style}</div>
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center gap-3 pt-2.5 mt-1 border-t-2 border-dashed border-[#EAD8CC]">
+                <div className="w-12 h-12 rounded-full bg-[#FBF1EE] border-2 border-white shadow-md flex-shrink-0 flex items-center justify-center text-2xl">✨</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[#2B2420] font-semibold text-base">✨ Handwork</div>
+                  <div className="text-sm text-[#6E6058]">{embName(config.embroidery)}{config.embroidery !== 'none' ? ` · ${config.embDensity === 'heavy' ? 'Full work' : config.embDensity === 'light' ? 'Light work' : 'Balanced'}` : ''}</div>
+                </div>
               </div>
             </div>
-            <div className="mt-4 bg-white rounded-xl p-4 text-sm text-[#6E6058] border border-[#D4C2AE]"><p className="flex items-start gap-2"><Info className="w-4 h-4 text-[#9B4A5A] flex-shrink-0 mt-0.5" strokeWidth={2} /><span><strong className="text-[#2B2420]">See it change:</strong> Every choice on the left updates this picture right away.</span></p></div>
+            <div className="mt-3 bg-white rounded-xl p-3.5 text-sm text-[#6E6058] border border-[#D4C2AE]"><p className="flex items-start gap-2"><Info className="w-4 h-4 text-[#9B4A5A] flex-shrink-0 mt-0.5" strokeWidth={2} /><span><strong className="text-[#2B2420]">It changes as you choose:</strong> pick a style or colour on the left and your outfit here updates right away.</span></p></div>
           </div>
           {/* CONTROLS */}
           <div className="order-2 lg:order-1">
@@ -652,9 +674,9 @@ export default function StreethvaApp() {
                 </div>
               </div>
               <div>
-                <p className="text-xs text-[#9B4A5A] font-medium mb-2 tracking-wide uppercase">🎨 {layer.colorLabel} <span className="text-[#9C8E82] normal-case">· {COLORS.length} shades</span></p>
-                <div className="grid grid-cols-7 sm:grid-cols-9 gap-2 max-h-56 overflow-y-auto p-1 rounded-xl border border-[#D4C2AE] bg-white">
-                  {COLORS.map(c => (
+                <p className="text-xs text-[#9B4A5A] font-medium mb-2 tracking-wide uppercase">🎨 {layer.colorLabel} <span className="text-[#9C8E82] normal-case">· {showAllColors ? `all ${COLORS.length} shades` : 'popular shades'}</span></p>
+                <div className={`grid grid-cols-7 sm:grid-cols-9 gap-2 p-1 rounded-xl border border-[#D4C2AE] bg-white ${showAllColors ? 'max-h-56 overflow-y-auto' : ''}`}>
+                  {(showAllColors ? COLORS : COLORS.filter(c => POPULAR_COLORS.includes(c.id) || c.id === config[`${activeLayer}Color`])).map(c => (
                     <button key={c.id} onClick={() => update(`${activeLayer}Color`, c.id)} className="group" title={c.name}>
                       <div className={`aspect-square w-full rounded-lg transition-all border-2 ${config[`${activeLayer}Color`] === c.id ? 'border-[#2B2420] scale-90 shadow-md' : 'border-white shadow group-hover:border-[#C58997]'}`} style={{ backgroundColor: c.hex }}>
                         {config[`${activeLayer}Color`] === c.id && <div className="w-full h-full flex items-center justify-center"><Check className="w-3.5 h-3.5 text-white drop-shadow" strokeWidth={3} /></div>}
@@ -662,7 +684,10 @@ export default function StreethvaApp() {
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-[#9C8E82] mt-2">Selected: <span className="text-[#2B2420] font-medium">{nameOf(config[`${activeLayer}Color`])}</span></p>
+                <div className="flex items-center justify-between mt-2 gap-2">
+                  <p className="text-xs text-[#9C8E82]">Selected: <span className="text-[#2B2420] font-medium">{nameOf(config[`${activeLayer}Color`])}</span></p>
+                  <button onClick={() => setShowAllColors(v => !v)} className="text-xs font-semibold text-[#9B4A5A] hover:underline whitespace-nowrap">{showAllColors ? '↑ Show less' : `See all ${COLORS.length} colours →`}</button>
+                </div>
               </div>
               {layer.fabrics && (
                 <div>
